@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Set up Ctrl+Shift+C</title>
+    <link rel="icon" href="icons/icon32.png" />
+    <style>
+      :root { color-scheme: light dark; --accent: #5b4cff; }
+      body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center;
+        font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: light-dark(#f6f6f8, #18181b); color: light-dark(#1c1c1e, #ececf0);
+      }
+      main {
+        max-width: 520px; margin: 24px; padding: 36px 40px; border-radius: 16px;
+        background: light-dark(#fff, #232327);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+      }
+      header { display: flex; align-items: center; gap: 14px; }
+      header img { width: 48px; height: 48px; }
+      h1 { font-size: 22px; margin: 0; }
+      ol { padding-left: 22px; }
+      li { margin: 6px 0; }
+      kbd {
+        font: 600 13px ui-monospace, monospace; padding: 2px 6px; border-radius: 5px;
+        border: 1px solid light-dark(#d4d4d8, #3f3f46); background: light-dark(#f4f4f5, #2c2c31);
+      }
+      button {
+        font: inherit; font-weight: 600; color: #fff; background: var(--accent);
+        border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer;
+      }
+      button:hover { filter: brightness(1.1); }
+      .status { margin-top: 20px; padding: 12px 14px; border-radius: 10px; font-weight: 500; }
+      .status.todo { background: light-dark(#fff4e5, #3a2a12); }
+      .status.done { background: light-dark(#e6f4ea, #12301c); }
+      .muted { opacity: 0.7; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icons/icon128.png" alt="" />
+        <h1>One more step: set the shortcut</h1>
+      </header>
+      <p>
+        Chrome already uses <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> for DevTools, so it
+        won't give the shortcut to an extension automatically. You only have to set it once:
+      </p>
+      <ol>
+        <li>Click the button below to open Chrome's shortcut settings.</li>
+        <li>Find <b>Ctrl+Shift+C — Copy URL</b> and click the pencil icon.</li>
+        <li>Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> on Mac).</li>
+      </ol>
+      <button id="open">Open shortcut settings</button>
+      <div id="status" class="status todo">Shortcut not set yet.</div>
+      <p class="muted">You can close this tab once the shortcut is set.</p>
+    </main>
+    <script src="welcome.js"></script>
+  </body>
+</html>

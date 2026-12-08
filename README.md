@@ -12,10 +12,12 @@ Works in any Chromium browser (Chrome, Edge, Brave, Vivaldi, ...).
 
 ## Shortcut
 
-Chrome normally uses Ctrl+Shift+C to open DevTools in inspect mode. The extension takes over that shortcut once it's installed. If it doesn't, or you want a different key:
+Chrome already uses Ctrl+Shift+C to open DevTools in inspect mode, so it won't assign that shortcut to an extension automatically, and extensions can't set shortcuts themselves. After installing, a setup page opens that walks you through setting it once:
 
-1. Go to `chrome://extensions/shortcuts`.
-2. Find **Ctrl+Shift+C — Copy URL** and set the shortcut to Ctrl+Shift+C (or anything else).
+1. Go to `chrome://extensions/shortcuts` (the setup page has a button for this).
+2. Find **Ctrl+Shift+C — Copy URL**, click the pencil icon and press Ctrl+Shift+C (or any other key you like).
+
+A shortcut you set yourself takes precedence over DevTools.
 
 Clicking the toolbar icon copies the URL too.
 

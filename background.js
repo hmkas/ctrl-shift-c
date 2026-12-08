@@ -9,6 +9,22 @@ chrome.commands.onCommand.addListener((command, tab) => {
 // Clicking the toolbar icon does the same thing.
 chrome.action.onClicked.addListener((tab) => copyUrl(tab));
 
+// Chrome won't assign Ctrl+Shift+C automatically because it already uses it
+// for DevTools, and extensions can't set shortcuts themselves. So after
+// install/update, if the shortcut is missing, open a page that walks the
+// user through setting it once.
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  if (reason !== "install" && reason !== "update") return;
+  if (!(await getShortcut())) {
+    chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
+  }
+});
+
+async function getShortcut() {
+  const commands = await chrome.commands.getAll();
+  return commands.find((c) => c.name === "copy-url")?.shortcut || "";
+}
+
 async function copyUrl(tab) {
   if (!tab) {
     [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
