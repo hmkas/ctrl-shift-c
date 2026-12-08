@@ -4,9 +4,10 @@ A tiny Chrome extension that copies the current tab's URL with **Ctrl+Shift+C** 
 
 ## Install
 
-1. Clone or [download](../../archive/refs/heads/main.zip) this repo.
+1. Download **[ctrl-shift-c.zip](https://github.com/hmkas/ctrl-shift-c/releases/latest/download/ctrl-shift-c.zip)** from the [latest release](https://github.com/hmkas/ctrl-shift-c/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the repo folder.
+3. Click **Load unpacked** and select the unzipped `ctrl-shift-c` folder.
+4. A setup page opens: follow it to assign the Ctrl+Shift+C shortcut (see below).
 
 Works in any Chromium browser (Chrome, Edge, Brave, Vivaldi, ...).
 
