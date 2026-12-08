@@ -35,9 +35,14 @@ async function copyUrl(tab) {
   try {
     await writeToClipboard(url);
   } catch (err) {
-    console.error("Copy failed:", err);
-    flashBadge("!", "#d93025");
-    return;
+    console.warn("Offscreen copy failed, trying in the page:", err);
+    try {
+      await copyInPage(tab.id, url);
+    } catch (err2) {
+      console.error("Copy failed:", err2);
+      flashBadge("!", "#d93025");
+      return;
+    }
   }
 
   // Show a toast in the page; on pages where scripts can't run
@@ -71,6 +76,31 @@ async function writeToClipboard(text) {
     text,
   });
   if (!response?.ok) throw new Error(response?.error || "unknown error");
+}
+
+// Fallback: copy from inside the page, which has focus right after the
+// shortcut is pressed. Doesn't work on chrome:// pages.
+async function copyInPage(tabId, text) {
+  const [{ result } = {}] = await chrome.scripting.executeScript({
+    target: { tabId },
+    args: [text],
+    func: async (value) => {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {
+        const el = document.createElement("textarea");
+        el.value = value;
+        el.style.cssText = "position:fixed;top:-1000px;opacity:0;";
+        document.documentElement.appendChild(el);
+        el.select();
+        const ok = document.execCommand("copy");
+        el.remove();
+        return ok;
+      }
+    },
+  });
+  if (!result) throw new Error("in-page copy failed");
 }
 
 function flashBadge(text, color) {

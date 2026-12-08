@@ -27,7 +27,7 @@ Clicking the toolbar icon copies the URL too.
 - The URL is written to the clipboard from an [offscreen document](https://developer.chrome.com/docs/extensions/reference/api/offscreen), so it works on every page, including `chrome://` pages.
 - A toast is injected into the page (in a closed shadow root, so page styles don't leak in). On pages where extensions can't run scripts, a ✓ badge on the toolbar icon is shown instead.
 
-Permissions: `activeTab` (read the URL of the tab you're on when you press the shortcut), `scripting` (show the toast) and `offscreen` (clipboard access). No data leaves your browser.
+Permissions: `activeTab` (read the URL of the tab you're on when you press the shortcut), `scripting` (show the toast), `offscreen` and `clipboardWrite` (write to the clipboard). No data leaves your browser.
 
 ## License
 

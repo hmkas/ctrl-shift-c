@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "Ctrl+Shift+C — Copy URL",
   "short_name": "Copy URL",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Copy the current tab's URL with Ctrl+Shift+C (Cmd+Shift+C on Mac), just like Arc.",
-  "permissions": ["activeTab", "scripting", "offscreen"],
+  "permissions": ["activeTab", "scripting", "offscreen", "clipboardWrite"],
   "background": {
     "service_worker": "background.js"
   },
