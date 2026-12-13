@@ -1,54 +1,59 @@
 // Copies the active tab's URL to the clipboard and shows an Arc-style toast.
+// Works in Chromium browsers and Safari.
 
+const api = globalThis.browser ?? globalThis.chrome;
 const OFFSCREEN_URL = "offscreen.html";
 
-chrome.commands.onCommand.addListener((command, tab) => {
+api.commands.onCommand.addListener((command, tab) => {
   if (command === "copy-url") copyUrl(tab);
 });
 
 // Clicking the toolbar icon does the same thing.
-chrome.action.onClicked.addListener((tab) => copyUrl(tab));
+api.action.onClicked.addListener((tab) => copyUrl(tab));
 
 // Chrome won't assign Ctrl+Shift+C automatically because it already uses it
 // for DevTools, and extensions can't set shortcuts themselves. So after
 // install/update, if the shortcut is missing, open a page that walks the
 // user through setting it once.
-chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+api.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason !== "install" && reason !== "update") return;
   if (!(await getShortcut())) {
-    chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
+    api.tabs.create({ url: api.runtime.getURL("welcome.html") });
   }
 });
 
 async function getShortcut() {
-  const commands = await chrome.commands.getAll();
+  const commands = await api.commands.getAll();
   return commands.find((c) => c.name === "copy-url")?.shortcut || "";
 }
 
 async function copyUrl(tab) {
   if (!tab) {
-    [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    [tab] = await api.tabs.query({ active: true, currentWindow: true });
   }
-  const url = tab?.url;
-  if (!url) return;
+  let url = tab?.url;
+  if (!url && tab?.id != null) {
+    try {
+      url = (await api.tabs.get(tab.id)).url;
+    } catch {}
+  }
+  if (!url) {
+    flashBadge("!", "#d93025");
+    return;
+  }
 
   try {
-    await writeToClipboard(url);
+    await copyToClipboard(tab, url);
   } catch (err) {
-    console.warn("Offscreen copy failed, trying in the page:", err);
-    try {
-      await copyInPage(tab.id, url);
-    } catch (err2) {
-      console.error("Copy failed:", err2);
-      flashBadge("!", "#d93025");
-      return;
-    }
+    console.error("Copy failed:", err);
+    flashBadge("!", "#d93025");
+    return;
   }
 
   // Show a toast in the page; on pages where scripts can't run
   // (chrome://, the Web Store, PDFs, ...) fall back to a badge.
   try {
-    await chrome.scripting.executeScript({
+    await api.scripting.executeScript({
       target: { tabId: tab.id },
       func: showToast,
     });
@@ -57,20 +62,35 @@ async function copyUrl(tab) {
   }
 }
 
+// Safari has no offscreen documents, so copy from inside the page there.
+async function copyToClipboard(tab, text) {
+  if (api.offscreen?.createDocument) {
+    try {
+      await writeToClipboard(text);
+      return;
+    } catch (err) {
+      console.warn("Offscreen copy failed, trying in the page:", err);
+    }
+  }
+  await copyInPage(tab.id, text);
+}
+
 // Service workers have no DOM/clipboard, so copy from an offscreen document.
 async function writeToClipboard(text) {
-  const existing = await chrome.runtime.getContexts({
-    contextTypes: ["OFFSCREEN_DOCUMENT"],
-    documentUrls: [chrome.runtime.getURL(OFFSCREEN_URL)],
-  });
+  const existing = api.runtime.getContexts
+    ? await api.runtime.getContexts({
+        contextTypes: ["OFFSCREEN_DOCUMENT"],
+        documentUrls: [api.runtime.getURL(OFFSCREEN_URL)],
+      })
+    : [];
   if (existing.length === 0) {
-    await chrome.offscreen.createDocument({
+    await api.offscreen.createDocument({
       url: OFFSCREEN_URL,
       reasons: ["CLIPBOARD"],
       justification: "Write the current tab URL to the clipboard",
     });
   }
-  const response = await chrome.runtime.sendMessage({
+  const response = await api.runtime.sendMessage({
     target: "offscreen",
     type: "copy",
     text,
@@ -81,7 +101,7 @@ async function writeToClipboard(text) {
 // Fallback: copy from inside the page, which has focus right after the
 // shortcut is pressed. Doesn't work on chrome:// pages.
 async function copyInPage(tabId, text) {
-  const [{ result } = {}] = await chrome.scripting.executeScript({
+  const [{ result } = {}] = await api.scripting.executeScript({
     target: { tabId },
     args: [text],
     func: async (value) => {
@@ -104,9 +124,10 @@ async function copyInPage(tabId, text) {
 }
 
 function flashBadge(text, color) {
-  chrome.action.setBadgeBackgroundColor({ color });
-  chrome.action.setBadgeText({ text });
-  setTimeout(() => chrome.action.setBadgeText({ text: "" }), 1500);
+  if (!api.action?.setBadgeText) return;
+  api.action.setBadgeBackgroundColor?.({ color });
+  api.action.setBadgeText({ text });
+  setTimeout(() => api.action.setBadgeText({ text: "" }), 1500);
 }
 
 // Runs inside the page.

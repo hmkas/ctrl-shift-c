@@ -34,26 +34,40 @@
       .status.todo { background: light-dark(#fff4e5, #3a2a12); }
       .status.done { background: light-dark(#e6f4ea, #12301c); }
       .muted { opacity: 0.7; font-size: 14px; }
+      [hidden] { display: none !important; }
     </style>
   </head>
   <body>
     <main>
       <header>
         <img src="icons/icon128.png" alt="" />
-        <h1>One more step: set the shortcut</h1>
+        <h1 data-browser="chrome" hidden>One more step: set the shortcut</h1>
+        <h1 data-browser="safari" hidden>Copy URL is ready</h1>
       </header>
-      <p>
-        Chrome already uses <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> for DevTools, so it
-        won't give the shortcut to an extension automatically. You only have to set it once:
-      </p>
-      <ol>
-        <li>Click the button below to open Chrome's shortcut settings.</li>
-        <li>Find <b>Ctrl+Shift+C — Copy URL</b> and click the pencil icon.</li>
-        <li>Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> on Mac).</li>
-      </ol>
-      <button id="open">Open shortcut settings</button>
+      <div data-browser="chrome" hidden>
+        <p>
+          Chrome already uses <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> for DevTools, so it
+          won't give the shortcut to an extension automatically. You only have to set it once:
+        </p>
+        <ol>
+          <li>Click the button below to open Chrome's shortcut settings.</li>
+          <li>Find <b>Ctrl+Shift+C — Copy URL</b> and click the pencil icon.</li>
+          <li>Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> on Mac).</li>
+        </ol>
+        <button id="open">Open shortcut settings</button>
+      </div>
+      <div data-browser="safari" hidden>
+        <p>
+          Safari reads the shortcut from the extension itself, so there's nothing to set up.
+          Press <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> on any page to copy its URL.
+        </p>
+        <p>
+          If that shortcut doesn't work on your keyboard layout, click the
+          <b>Copy URL</b> button in Safari's toolbar instead.
+        </p>
+      </div>
       <div id="status" class="status todo">Shortcut not set yet.</div>
-      <p class="muted">You can close this tab once the shortcut is set.</p>
+      <p class="muted" data-browser="chrome" hidden>You can close this tab once the shortcut is set.</p>
     </main>
     <script src="welcome.js"></script>
   </body>
